@@ -61,6 +61,7 @@ type (
 		Fee          Money      `json:"fee"`
 		Remarks      string     `json:"remarks"`
 		CancelReason *string    `json:"cancel_reason"`
+		RefundNotes  *string    `json:"refund_notes"`
 		CustomerID   *uuid.UUID `json:"customer_id"`
 		Reference    *string    `json:"reference"`
 		CompletedAt  *time.Time `json:"completed_at"`
