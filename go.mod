@@ -1,6 +1,6 @@
 module github.com/ovalfi/go-sdk
 
-go 1.24.0
+go 1.27.0
 
 require (
 	github.com/go-resty/resty/v2 v2.15.3
