@@ -109,7 +109,7 @@ Note:In our payload response to your API calls, we now have an header field like
 <!-- Prerequisites -->
 ### :bangbang: Prerequisites
 
-This project requires Go >= 1.17
+This project requires Go 1.27+
 
 ```bash
  brew install go
