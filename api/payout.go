@@ -20,6 +20,8 @@ func (c *Call) GetPayoutByID(ctx context.Context, payoutID string) (model.Payout
 		path     = fmt.Sprintf("%s/%s", payoutAPIVersion, payoutID)
 	)
 
+	// the reply carries the recipients' names and account details
+	ctx = withRedactedLogging(ctx, path)
 	err = c.makeRequest(ctx, path, http.MethodGet, nil, nil, nil, nil, &response)
 
 	return response, err

@@ -89,6 +89,8 @@ func (c *Call) GenerateBankAccount(ctx context.Context, request model.GenerateBa
 		signature = helpers.GetSignatureFromReferenceAndPubKey(request.Reference, c.apiSecret)
 	)
 
+	// the request and reply carry ID documents, date of birth, address and account details
+	ctx = withRedactedLogging(ctx, path)
 	err = c.makeRequest(ctx, path, http.MethodPost, &signature, nil, nil, request, &response)
 
 	return response, err
