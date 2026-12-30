@@ -141,6 +141,42 @@ func Test_NonKYCCalls_StillLogResponseBody(t *testing.T) {
 	require.NotContains(t, buf.String(), model.LogMsgResponseRedacted)
 }
 
+func Test_BankAccountAndPayoutCalls_DoNotLogCustomerDetails(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, err := w.Write([]byte(`{"status":200,"error":null,"data":{"account_id":"0123456789","attributes":[{"name":"Jane Doe"}]}}`))
+		require.NoError(t, err)
+	}))
+	defer ts.Close()
+
+	number, dob, street := "X1234567", "1990-01-01", "12 Secret Street"
+	tests := map[string]func(c *Call) error{
+		"GenerateBankAccount": func(c *Call) error {
+			_, err := c.GenerateBankAccount(context.Background(), model.GenerateBankAccountRequest{
+				Number: &number, DateOfBirth: &dob, Street: &street,
+			})
+			return err
+		},
+		"GetPayoutByID": func(c *Call) error {
+			_, err := c.GetPayoutByID(context.Background(), "payout-1")
+			return err
+		},
+	}
+
+	for name, call := range tests {
+		t.Run(name, func(t *testing.T) {
+			var buf bytes.Buffer
+			require.NoError(t, call(newLoggedCall(ts.URL, &buf)))
+
+			logs := buf.String()
+			require.Contains(t, logs, model.LogMsgResponseRedacted)
+			for _, secret := range []string{number, dob, street, "Jane Doe", "0123456789"} {
+				require.NotContains(t, logs, secret)
+			}
+		})
+	}
+}
+
 func Test_RedactedCalls_TransportErrorDropsQueryAndKeepsChain(t *testing.T) {
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
 	url := ts.URL
